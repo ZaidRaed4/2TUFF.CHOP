@@ -1,5 +1,9 @@
 add_library(tuff_core STATIC
   src/version.cpp
+  src/sample.cpp
+  src/engine.cpp
+  src/kit.cpp
+  src/library.cpp
 )
 
 target_include_directories(tuff_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
