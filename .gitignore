@@ -1,0 +1,14 @@
+build/
+*.vpk
+*.self
+*.velf
+eboot.bin
+param.sfo
+compile_commands.json
+
+.vs/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

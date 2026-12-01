@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "vita",
+      "displayName": "PS Vita (VitaSDK)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/vita",
+      "toolchainFile": "$env{VITASDK}/share/vita.toolchain.cmake",
+      "cacheVariables": {
+        "TUFF_TARGET": "vita",
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "desktop",
+      "displayName": "Desktop (SDL2, for fast testing)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/desktop",
+      "cacheVariables": {
+        "TUFF_TARGET": "desktop",
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "vita", "configurePreset": "vita" },
+    { "name": "desktop", "configurePreset": "desktop" }
+  ]
+}
