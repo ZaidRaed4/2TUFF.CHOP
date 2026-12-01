@@ -6,12 +6,32 @@ A sampler for the PS Vita (homebrew) built around an MPC-style workflow:
 ## Project layout
 
 ```
-core/              Engine in plain C++17: sample pool, voices, slicer, sequencer, DSP.
-                   No Vita or SDL code, so it builds and tests on any PC.
-platform/vita/     PS Vita app: audio thread, vita2d UI, touch + buttons, VPK packaging.
+core/              Audio engine in plain C++17: samples, WAV loading, 32-voice mixer,
+                   choke groups, lock-free command queue, built-in synthesized kit.
+ui/                Screens and drawing shared by both platforms: shapes, text (stb_truetype),
+                   procedural textures, the pads screen. Draws through a small Renderer interface.
+platform/vita/     PS Vita app: vita2d renderer (4x MSAA), low-latency audio thread, touch + buttons.
 platform/desktop/  SDL2 version of the same app for fast testing on PC.
+assets/fonts/      Space Grotesk Bold + Space Mono (SIL OFL), bundled into the VPK.
 third_party/       Vendored single-header libraries (see third_party/README.md).
 ```
+
+## Using it
+
+| Action | Vita | Desktop |
+|---|---|---|
+| Hit a pad | Touch it | Click it, or keys `Z X C V` / `A S D F` / `Q W E R` / `1 2 3 4` (bottom row to top) |
+| Play selected pad | ✕ | Space |
+| Previous / next bank | L / R | ← / → |
+| Exit | START | Esc |
+
+Pad 1 is bottom-left, like an MPC. Touching a pad selects it and shows its details on the left card.
+
+**Samples:** put `.wav` files in `ux0:data/2tuffchop/samples/` on the Vita (the folder is created on first launch),
+or `~/2tuffchop/samples/` for the desktop build. They load onto the pads in name order (A01, A02, … up to D16).
+With no WAV files there, a built-in synthesized kit loads instead.
+
+**Screenshot (desktop):** `tuffchop_desktop --screenshot out.bmp` renders a few frames, saves the screen and exits.
 
 ## One-time setup (Windows 11 + WSL2 Ubuntu)
 
@@ -61,7 +81,7 @@ cmake --preset desktop && cmake --build --preset desktop
 1. Requires a hacked Vita with VitaShell.
 2. Copy `tuffchop.vpk` to the Vita (VitaShell FTP with SELECT, or USB).
 3. In VitaShell, select the `.vpk` and install it.
-4. Launch **2Tuff.chop** from the home screen. Press START to exit (scaffold build).
+4. Launch **2Tuff.chop** from the home screen. Press START to exit.
 
 ## Vita app info
 
@@ -70,3 +90,4 @@ cmake --preset desktop && cmake --build --preset desktop
 | Title ID | `TUFF00001` |
 | Screen | 960 × 544 |
 | Data folder | `ux0:data/2tuffchop/` |
+| Samples folder | `ux0:data/2tuffchop/samples/` |
