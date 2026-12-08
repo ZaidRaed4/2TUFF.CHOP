@@ -2,15 +2,18 @@ include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
 
 set(VITA_APP_NAME "2Tuff.chop")
 set(VITA_TITLEID  "TUFF00001")
-set(VITA_VERSION  "00.01")
+set(VITA_VERSION  "00.07")
 
 set(VITA_MKSFOEX_FLAGS "${VITA_MKSFOEX_FLAGS} -d PARENTAL_LEVEL=1 -d ATTRIBUTE2=12")
 
 add_executable(tuffchop
   src/main.cpp
+  src/vita_renderer.cpp
+  src/vita_audio.cpp
 )
 
 target_link_libraries(tuffchop PRIVATE
+  tuff_ui
   tuff_core
   vita2d
   SceDisplay_stub
@@ -37,7 +40,18 @@ target_compile_options(tuffchop PRIVATE -Wall -Wextra)
 
 vita_create_self(eboot.bin tuffchop UNSAFE)
 
+set(TUFF_FONTS ${PROJECT_SOURCE_DIR}/assets/fonts)
+set(TUFF_ART ${PROJECT_SOURCE_DIR}/assets/art)
+
 vita_create_vpk(tuffchop.vpk ${VITA_TITLEID} eboot.bin
   VERSION ${VITA_VERSION}
   NAME ${VITA_APP_NAME}
+  FILE
+    ${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/icon0.png sce_sys/icon0.png
+    ${TUFF_FONTS}/SpaceGrotesk-Bold.ttf assets/fonts/SpaceGrotesk-Bold.ttf
+    ${TUFF_FONTS}/SpaceMono-Regular.ttf assets/fonts/SpaceMono-Regular.ttf
+    ${TUFF_FONTS}/SpaceMono-Bold.ttf assets/fonts/SpaceMono-Bold.ttf
+    ${TUFF_FONTS}/OFL-SpaceGrotesk.txt assets/fonts/OFL-SpaceGrotesk.txt
+    ${TUFF_FONTS}/OFL-SpaceMono.txt assets/fonts/OFL-SpaceMono.txt
+    ${TUFF_ART}/cover_96.png assets/art/cover_96.png
 )
