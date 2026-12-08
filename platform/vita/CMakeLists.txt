@@ -48,6 +48,9 @@ vita_create_vpk(tuffchop.vpk ${VITA_TITLEID} eboot.bin
   NAME ${VITA_APP_NAME}
   FILE
     ${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/icon0.png sce_sys/icon0.png
+    ${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/livearea/contents/bg0.png sce_sys/livearea/contents/bg0.png
+    ${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/livearea/contents/startup.png sce_sys/livearea/contents/startup.png
+    ${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/livearea/contents/template.xml sce_sys/livearea/contents/template.xml
     ${TUFF_FONTS}/SpaceGrotesk-Bold.ttf assets/fonts/SpaceGrotesk-Bold.ttf
     ${TUFF_FONTS}/SpaceMono-Regular.ttf assets/fonts/SpaceMono-Regular.ttf
     ${TUFF_FONTS}/SpaceMono-Bold.ttf assets/fonts/SpaceMono-Bold.ttf
