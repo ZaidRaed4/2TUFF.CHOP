@@ -12,9 +12,18 @@ namespace {
 constexpr uint32_t kToastFrames = 150;
 constexpr uint32_t kSaveDelayFrames = 45;
 
+std::string coverPathFor(const std::string& projectPath) {
+  if (projectPath.empty()) return {};
+  const size_t slash = projectPath.find_last_of("/:");
+  const size_t dot = projectPath.rfind('.');
+  const bool hasExtension = dot != std::string::npos && (slash == std::string::npos || dot > slash + 1);
+  return (hasExtension ? projectPath.substr(0, dot) : projectPath) + ".cover";
 }
 
-App::App(Engine& engine, Sequencer& sequencer, std::string projectPath, std::string resampleDir, std::string exportDir)
+}
+
+App::App(Engine& engine, Sequencer& sequencer, std::string projectPath, std::string resampleDir, std::string exportDir,
+         std::string coverDir)
     : engine_(engine),
       seq_(sequencer),
       projectPath_(std::move(projectPath)),
@@ -24,11 +33,13 @@ App::App(Engine& engine, Sequencer& sequencer, std::string projectPath, std::str
       seqScreen_(engine, sequencer),
       songScreen_(engine, sequencer),
       mixScreen_(engine, sequencer),
-      bounce_(engine, sequencer, std::move(resampleDir), std::move(exportDir)) {}
+      bounce_(engine, sequencer, std::move(resampleDir), std::move(exportDir)),
+      cover_(std::move(coverDir), coverPathFor(projectPath_)) {}
 
 void App::init(Canvas& canvas) {
   grainTex_ = canvas.texture(128, 128, art::grain(128, 0x2f1a9u), true);
-  pads_.init(canvas);
+  cover_.init(canvas);
+  pads_.init(cover_.texture());
 }
 
 bool App::saveNow() {
@@ -146,6 +157,11 @@ void App::openBounce() {
   bounce_.open(pad / Engine::kPadsPerBank);
 }
 
+void App::openCover() {
+  pads_.releaseAll();
+  cover_.open();
+}
+
 void App::handle(BouncePanel::Action action) {
   if (action != BouncePanel::Action::Chop) return;
   const int pad = bounce_.resultPad();
@@ -188,6 +204,10 @@ void App::touchDown(int id, float x, float y) {
     handle(bounce_.touchDown(id, x, y));
     return;
   }
+  if (cover_.visible()) {
+    cover_.touchDown(id, x, y);
+    return;
+  }
   if (bounce_.bannerHit(x, y)) {
     bounce_.stopLive();
     return;
@@ -201,7 +221,11 @@ void App::touchDown(int id, float x, float y) {
   }
   switch (screen_) {
     case Screen::Pads:
-      pads_.touchDown(id, x, y);
+      if (pads_.coverHit(x, y)) {
+        openCover();
+      } else {
+        pads_.touchDown(id, x, y);
+      }
       break;
     case Screen::Chop:
       handle(chop_.touchDown(id, x, y));
@@ -231,6 +255,7 @@ void App::touchDown(int id, float x, float y) {
 }
 
 void App::touchMove(int id, float x, float y) {
+  cover_.touchMove(id, y);
   if (screen_ == Screen::Chop) chop_.touchMove(id, x, y);
   if (screen_ == Screen::Edit) edit_.touchMove(id, x, y);
   if (screen_ == Screen::Seq) seqScreen_.touchMove(id, x, y);
@@ -239,6 +264,7 @@ void App::touchMove(int id, float x, float y) {
 }
 
 void App::touchUp(int id) {
+  cover_.touchUp(id);
   pads_.touchUp(id);
   chop_.touchUp(id);
   edit_.touchUp(id);
@@ -250,6 +276,10 @@ void App::touchUp(int id) {
 void App::buttonDown(Button b) {
   if (bounce_.visible()) {
     handle(bounce_.buttonDown(b));
+    return;
+  }
+  if (cover_.visible()) {
+    cover_.buttonDown(b);
     return;
   }
   if (b == Button::Start) {
@@ -313,6 +343,7 @@ void App::buttonUp(Button b) {
 }
 
 void App::padKeyDown(int localPad, int id) {
+  if (cover_.visible()) return;
   if (screen_ == Screen::Pads) {
     pads_.padDown(localPad, id);
   } else if (screen_ == Screen::Chop && localPad < chop_.sliceCount()) {
@@ -333,6 +364,9 @@ void App::draw(Canvas& c) {
   if (!message.empty()) showToast(message);
   message = songScreen_.consumeMessage();
   if (!message.empty()) showToast(message);
+  message = cover_.consumeMessage();
+  if (!message.empty()) showToast(message);
+  cover_.update(c);
   bounce_.update();
   if (bounce_.consumeChanged()) {
     if (bounce_.resultPad() >= 0) pads_.refreshPad(bounce_.resultPad());
@@ -369,6 +403,7 @@ void App::draw(Canvas& c) {
   } else if (onTab()) {
     tabs_.draw(c, 24.0f, 44.0f, currentTab());
   }
+  cover_.draw(c);
   bounce_.draw(c, frame_);
   bounce_.drawBanner(c, frame_);
   if (frame_ < toastUntil_ && !toast_.empty() && !bounce_.visible() && !bounce_.recordingLive()) {

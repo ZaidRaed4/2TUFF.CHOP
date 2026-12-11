@@ -28,6 +28,7 @@ constexpr const char* kProjectDir = "ux0:data/2tuffchop/projects";
 constexpr const char* kProjectFile = "ux0:data/2tuffchop/projects/autosave.2tc";
 constexpr const char* kResampleDir = "ux0:data/2tuffchop/resample";
 constexpr const char* kExportDir = "ux0:data/2tuffchop/exports";
+constexpr const char* kCoverDir = "ux0:data/2tuffchop/covers";
 constexpr const char* kAssetDir = "app0:assets/";
 
 struct TouchState {
@@ -60,6 +61,7 @@ int main() {
   sceIoMkdir(kProjectDir, 0777);
   sceIoMkdir(kResampleDir, 0777);
   sceIoMkdir(kExportDir, 0777);
+  sceIoMkdir(kCoverDir, 0777);
 
   tuff::Engine engine;
   tuff::Sequencer sequencer(engine);
@@ -78,7 +80,7 @@ int main() {
     VitaRenderer renderer;
     tuff::ui::Canvas canvas(renderer);
     canvas.loadAssets(kAssetDir);
-    tuff::ui::App app(engine, sequencer, kProjectFile, kResampleDir, kExportDir);
+    tuff::ui::App app(engine, sequencer, kProjectFile, kResampleDir, kExportDir, kCoverDir);
     app.init(canvas);
 
     VitaAudio audio;

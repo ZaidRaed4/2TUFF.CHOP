@@ -29,6 +29,7 @@
 - Song mode that chains sequences, up to 64 steps
 - Mixer with a fader, pan, meter, mute and solo for every pad, plus a master fader
 - Bounce a sequence, a song or a live performance to a new pad, or export it as a WAV file with optional stems
+- Put your own picture on the pads screen
 - Autosaves your project
 
 ## Install
@@ -65,6 +66,7 @@ Everything lives in `ux0:data/2tuffchop/`:
 | `projects/autosave.2tc` | The project, saved a moment after every change and on exit |
 | `resample/` | Samples made with BOUNCE → TO PAD |
 | `exports/` | WAV files and stems made with BOUNCE → TO WAV FILE |
+| `covers/` | Your pictures for the [cover on the pads screen](docs/MANUAL.md#custom-cover) |
 
 The app's title ID is `TUFF00001`.
 

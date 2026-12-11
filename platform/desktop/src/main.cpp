@@ -146,6 +146,7 @@ int main(int argc, char** argv) {
   std::string projectPath = dataDir() + "/projects/autosave.2tc";
   std::string resampleDir = dataDir() + "/resample";
   std::string exportDir = dataDir() + "/exports";
+  std::string coverDir = dataDir() + "/covers";
   std::string screenshotPath;
   std::vector<std::string> presses;
   for (int i = 1; i + 1 < argc; ++i) {
@@ -155,11 +156,13 @@ int main(int argc, char** argv) {
     if (arg == "--project") projectPath = argv[i + 1];
     if (arg == "--resample") resampleDir = argv[i + 1];
     if (arg == "--exports") exportDir = argv[i + 1];
+    if (arg == "--covers") coverDir = argv[i + 1];
   }
   mkdir(dataDir().c_str(), 0755);
   mkdir((dataDir() + "/projects").c_str(), 0755);
   mkdir(resampleDir.c_str(), 0755);
   mkdir(exportDir.c_str(), 0755);
+  mkdir(coverDir.c_str(), 0755);
 
   if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS) != 0) {
     std::fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
@@ -213,7 +216,7 @@ int main(int argc, char** argv) {
     SdlRenderer renderer(sdl);
     tuff::ui::Canvas canvas(renderer);
     if (!canvas.loadAssets(TUFF_ASSET_DIR)) std::fprintf(stderr, "Some fonts failed to load from %sfonts/\n", TUFF_ASSET_DIR);
-    tuff::ui::App app(engine, sequencer, projectPath, resampleDir, exportDir);
+    tuff::ui::App app(engine, sequencer, projectPath, resampleDir, exportDir, coverDir);
     app.init(canvas);
     bool running = true;
     bool mouseDown = false;

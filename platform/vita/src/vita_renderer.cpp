@@ -6,6 +6,15 @@ namespace {
 
 unsigned int pack(tuff::ui::Color c) { return RGBA8(c.r, c.g, c.b, c.a); }
 
+void copyPixels(vita2d_texture* t, int width, int height, const uint8_t* rgba) {
+  const unsigned int stride = vita2d_texture_get_stride(t);
+  auto* dst = static_cast<uint8_t*>(vita2d_texture_get_datap(t));
+  for (int y = 0; y < height; ++y) {
+    std::memcpy(dst + static_cast<size_t>(y) * stride, rgba + static_cast<size_t>(y) * width * 4,
+                static_cast<size_t>(width) * 4);
+  }
+}
+
 }
 
 VitaRenderer::~VitaRenderer() {
@@ -32,16 +41,22 @@ void VitaRenderer::drawTriangles(const tuff::ui::Vertex* vertices, int count) {
 int VitaRenderer::createTexture(int width, int height, const uint8_t* rgba, bool smooth) {
   vita2d_texture* t = vita2d_create_empty_texture(static_cast<unsigned int>(width), static_cast<unsigned int>(height));
   if (!t) return -1;
-  const unsigned int stride = vita2d_texture_get_stride(t);
-  auto* dst = static_cast<uint8_t*>(vita2d_texture_get_datap(t));
-  for (int y = 0; y < height; ++y) {
-    std::memcpy(dst + static_cast<size_t>(y) * stride, rgba + static_cast<size_t>(y) * width * 4,
-                static_cast<size_t>(width) * 4);
-  }
+  copyPixels(t, width, height, rgba);
   const SceGxmTextureFilter filter = smooth ? SCE_GXM_TEXTURE_FILTER_LINEAR : SCE_GXM_TEXTURE_FILTER_POINT;
   vita2d_texture_set_filters(t, filter, filter);
   textures_.push_back(t);
   return static_cast<int>(textures_.size()) - 1;
+}
+
+bool VitaRenderer::updateTexture(int texture, int width, int height, const uint8_t* rgba) {
+  if (texture < 0 || texture >= static_cast<int>(textures_.size())) return false;
+  vita2d_texture* t = textures_[static_cast<size_t>(texture)];
+  if (vita2d_texture_get_width(t) != static_cast<unsigned int>(width) ||
+      vita2d_texture_get_height(t) != static_cast<unsigned int>(height)) {
+    return false;
+  }
+  copyPixels(t, width, height, rgba);
+  return true;
 }
 
 void VitaRenderer::drawQuads(int texture, const tuff::ui::TexQuad* quads, int count, tuff::ui::Color tint) {

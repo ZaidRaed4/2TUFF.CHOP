@@ -13,6 +13,7 @@ public:
 
   void drawTriangles(const tuff::ui::Vertex* vertices, int count) override;
   int createTexture(int width, int height, const uint8_t* rgba, bool smooth) override;
+  bool updateTexture(int texture, int width, int height, const uint8_t* rgba) override;
   void drawQuads(int texture, const tuff::ui::TexQuad* quads, int count, tuff::ui::Color tint) override;
 
 private:

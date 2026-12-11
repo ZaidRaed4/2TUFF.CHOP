@@ -57,4 +57,5 @@ vita_create_vpk(tuffchop.vpk ${VITA_TITLEID} eboot.bin
     ${TUFF_FONTS}/OFL-SpaceGrotesk.txt assets/fonts/OFL-SpaceGrotesk.txt
     ${TUFF_FONTS}/OFL-SpaceMono.txt assets/fonts/OFL-SpaceMono.txt
     ${TUFF_ART}/cover_96.png assets/art/cover_96.png
+    ${TUFF_ART}/cover_216.png assets/art/cover_216.png
 )

@@ -38,6 +38,7 @@ public:
   virtual ~Renderer() = default;
   virtual void drawTriangles(const Vertex* vertices, int count) = 0;
   virtual int createTexture(int width, int height, const uint8_t* rgba, bool smooth) = 0;
+  virtual bool updateTexture(int texture, int width, int height, const uint8_t* rgba) = 0;
   virtual void drawQuads(int texture, const TexQuad* quads, int count, Color tint) = 0;
 };
 

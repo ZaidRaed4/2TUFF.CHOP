@@ -1,9 +1,5 @@
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "stb_truetype.h"
-#define STB_IMAGE_IMPLEMENTATION
-#define STBI_ONLY_PNG
-#define STBI_NO_STDIO
-#include "stb_image.h"
 
 #include "tuff/ui/canvas.h"
 
@@ -151,33 +147,8 @@ int Canvas::texture(int width, int height, const std::vector<uint8_t>& rgba, boo
   return renderer_.createTexture(width, height, rgba.data(), smooth);
 }
 
-int Canvas::loadImage(const std::string& file, float cornerRadius) {
-  std::vector<unsigned char> data;
-  if (!readFile(assetDir_ + file, data)) return -1;
-  int w = 0;
-  int h = 0;
-  int channels = 0;
-  unsigned char* pixels =
-      stbi_load_from_memory(data.data(), static_cast<int>(data.size()), &w, &h, &channels, 4);
-  if (!pixels) return -1;
-  std::vector<uint8_t> rgba(pixels, pixels + static_cast<size_t>(w) * h * 4);
-  stbi_image_free(pixels);
-  const float r = cornerRadius;
-  if (r > 0.0f) {
-    for (int y = 0; y < h; ++y) {
-      for (int x = 0; x < w; ++x) {
-        const float px = static_cast<float>(x) + 0.5f;
-        const float py = static_cast<float>(y) + 0.5f;
-        const float dx = std::max(std::max(r - px, px - (static_cast<float>(w) - r)), 0.0f);
-        const float dy = std::max(std::max(r - py, py - (static_cast<float>(h) - r)), 0.0f);
-        if (dx <= 0.0f || dy <= 0.0f) continue;
-        const float a = std::clamp(r - std::sqrt(dx * dx + dy * dy) + 0.5f, 0.0f, 1.0f);
-        uint8_t& alpha = rgba[(static_cast<size_t>(y) * w + x) * 4 + 3];
-        alpha = static_cast<uint8_t>(static_cast<float>(alpha) * a);
-      }
-    }
-  }
-  return renderer_.createTexture(w, h, rgba.data(), true);
+bool Canvas::updateTexture(int tex, int width, int height, const std::vector<uint8_t>& rgba) {
+  return renderer_.updateTexture(tex, width, height, rgba.data());
 }
 
 void Canvas::flush() {

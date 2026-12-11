@@ -37,6 +37,7 @@ first.
 | Chop the selected pad's sample | △ | T |
 | Edit the selected pad | □ | G |
 | Set play mode (1-SHOT, HOLD, LOOP) / toggle reverse | Tap the chips on the card | Click them |
+| Change the cover picture | Tap the cover on the card | Click it |
 | Arm / disarm recording | ○ | Backspace |
 | Next screen (SEQ), or jump to a tab | SELECT, or tap a tab | Tab or M, or click a tab |
 | Note repeat (hold while hitting pads) | Finger on the rear touchpad | Hold Left Shift |
@@ -47,6 +48,32 @@ Pad 1 is bottom-left, like an MPC. Touching a pad selects it and shows its detai
 
 The four chips under the sample name show the selected pad's play mode (1-SHOT, HOLD, LOOP) and REVERSE. Tap one to
 change it; it is the same setting as on the EDIT screen.
+
+### Custom cover
+
+<img src="screenshots/cover.png" width="640" alt="Cover panel">
+
+Use your own picture instead of the 2Tuff CD:
+
+1. Copy pictures (`.png`, `.jpg` or `.bmp`) to `ux0:data/2tuffchop/covers/` with VitaShell. The folder is created on
+   first launch.
+2. Tap the cover on the card to open the list.
+3. Pick a picture and press ✕.
+
+| Action | Vita | Desktop |
+|---|---|---|
+| Pick a picture | D-pad Up / Down, or tap it | ↑ / ↓, or click |
+| Jump six rows | L / R, or D-pad Left / Right | ← / →, or `,` / `.` |
+| Scroll the list | Drag it | Drag it |
+| Use the picture | ✕, or tap USE THIS COVER | Space, or click it |
+| Cancel | ○, or tap outside the panel | Backspace, or click outside |
+
+Any shape works: the middle of the picture is cropped to a square. Pictures can be up to 12.5 megapixels (4096 × 3072)
+and 32 MB. Some large ones, mostly PNG and progressive JPG files, can still be too big for the Vita's memory; if you see
+PICTURE IS TOO LARGE, save a smaller copy. To go back to the original, pick 2TUFF CD (DEFAULT) at the top of the list.
+
+The app keeps its own small copy of the cover, so it stays even if you delete the original picture. The home screen
+bubble does not change.
 
 ## Chop
 
@@ -206,7 +233,8 @@ stops. Cancelling deletes any half-written file.
 
 **Saving:** the project autosaves a moment after any change and on exit, to `ux0:data/2tuffchop/projects/autosave.2tc`.
 It is a small text file that stores the pad settings (including mute and solo), the 16 sequences, the song, the master
-level and the paths of the WAV files used. Built-in kit sounds are regenerated on load.
+level and the paths of the WAV files used. Built-in kit sounds are regenerated on load. A custom cover is saved next to
+it as `autosave.cover`.
 
 **Samples:** put `.wav` files in `ux0:data/2tuffchop/samples/` (the folder is created on first launch). They load onto
 the pads in name order (A01, A02, … up to D16). Files longer than 4 seconds start in HOLD mode (they play only while
@@ -216,13 +244,15 @@ at the next start. With no WAV files there, a built-in synthesized kit loads ins
 ## Desktop version
 
 The desktop version is the same app built with SDL2, for testing on a PC. The keyboard controls are in the Desktop
-column of every table above. It keeps its files in `~/2tuffchop/` (`samples/`, `projects/`, `resample/`, `exports/`).
+column of every table above. It keeps its files in `~/2tuffchop/` (`samples/`, `projects/`, `resample/`, `exports/`,
+`covers/`).
 
 | Option | What it does |
 |---|---|
 | `--project <file>` | Use this project file instead of `~/2tuffchop/projects/autosave.2tc` |
 | `--resample <dir>` | Save TO PAD bounces here |
 | `--exports <dir>` | Save TO WAV FILE bounces here |
+| `--covers <dir>` | Look for cover pictures here |
 | `--screenshot <file.bmp>` | Render a few frames, save the screen and exit |
 | `--press <list>` | Run inputs before the screenshot, one per frame |
 

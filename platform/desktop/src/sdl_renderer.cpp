@@ -38,6 +38,15 @@ int SdlRenderer::createTexture(int width, int height, const uint8_t* rgba, bool 
   return static_cast<int>(textures_.size()) - 1;
 }
 
+bool SdlRenderer::updateTexture(int texture, int width, int height, const uint8_t* rgba) {
+  if (texture < 0 || texture >= static_cast<int>(textures_.size())) return false;
+  SDL_Texture* t = textures_[static_cast<size_t>(texture)];
+  int w = 0;
+  int h = 0;
+  if (SDL_QueryTexture(t, nullptr, nullptr, &w, &h) != 0 || w != width || h != height) return false;
+  return SDL_UpdateTexture(t, nullptr, rgba, width * 4) == 0;
+}
+
 void SdlRenderer::drawQuads(int texture, const tuff::ui::TexQuad* quads, int count, tuff::ui::Color tint) {
   if (texture < 0 || texture >= static_cast<int>(textures_.size()) || count <= 0) return;
   const SDL_Color c = toSdl(tint);

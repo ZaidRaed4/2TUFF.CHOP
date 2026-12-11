@@ -16,7 +16,7 @@ public:
 
   PadsScreen(Engine& engine, Sequencer& sequencer);
 
-  void init(Canvas& canvas);
+  void init(int coverTexture);
   void refreshPad(int pad);
   void draw(Canvas& canvas);
 
@@ -31,6 +31,7 @@ public:
   void focus(int pad);
   void setRepeat(bool on) { repeat_ = on; }
   bool consumeChanged();
+  bool coverHit(float x, float y) const;
   int selected() const { return selected_; }
   int bank() const { return bank_; }
 
@@ -64,7 +65,7 @@ private:
   std::array<Touch, 16> touches_{};
   std::array<PadView, Engine::kPads> views_{};
   std::array<uint32_t, Engine::kPads> hitFrame_{};
-  int artTex_ = -1;
+  int coverTex_ = -1;
 };
 
 }

@@ -28,7 +28,8 @@ public:
 
   bool loadAssets(const std::string& assetDir);
   int texture(int width, int height, const std::vector<uint8_t>& rgba, bool smooth);
-  int loadImage(const std::string& file, float cornerRadius);
+  bool updateTexture(int tex, int width, int height, const std::vector<uint8_t>& rgba);
+  const std::string& assetDir() const { return assetDir_; }
   void flush();
 
   void rect(float x, float y, float w, float h, Color c);

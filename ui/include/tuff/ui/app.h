@@ -8,6 +8,7 @@
 #include "tuff/ui/bounce_panel.h"
 #include "tuff/ui/canvas.h"
 #include "tuff/ui/chop_screen.h"
+#include "tuff/ui/cover_panel.h"
 #include "tuff/ui/edit_screen.h"
 #include "tuff/ui/mix_screen.h"
 #include "tuff/ui/pads_screen.h"
@@ -20,7 +21,8 @@ namespace tuff::ui {
 
 class App {
 public:
-  App(Engine& engine, Sequencer& sequencer, std::string projectPath, std::string resampleDir, std::string exportDir);
+  App(Engine& engine, Sequencer& sequencer, std::string projectPath, std::string resampleDir, std::string exportDir,
+      std::string coverDir);
 
   void init(Canvas& canvas);
   void draw(Canvas& canvas);
@@ -51,6 +53,7 @@ private:
   void backToPads();
   void togglePlay();
   void openBounce();
+  void openCover();
   void handle(BouncePanel::Action action);
   void handle(ChopScreen::Action action);
   void handle(EditScreen::Action action);
@@ -67,6 +70,7 @@ private:
   SongScreen songScreen_;
   MixScreen mixScreen_;
   BouncePanel bounce_;
+  CoverPanel cover_;
   TabBar tabs_;
   Screen screen_ = Screen::Pads;
   uint32_t frame_ = 0;

@@ -8,6 +8,8 @@ add_library(tuff_ui STATIC
   src/song_screen.cpp
   src/mix_screen.cpp
   src/bounce_panel.cpp
+  src/picture.cpp
+  src/cover_panel.cpp
   src/tabs.cpp
   src/app.cpp
 )

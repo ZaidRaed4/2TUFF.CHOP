@@ -19,6 +19,9 @@ constexpr float kPadPitch = 110.0f;
 constexpr int kMiniBars = 14;
 constexpr int kCodeBuckets = 64;
 constexpr float kBarcodeWidth = 272.0f;
+constexpr float kCoverX = 42.0f;
+constexpr float kCoverY = 108.0f;
+constexpr float kCoverSize = 96.0f;
 constexpr float kChipX = 173.0f;
 constexpr float kChipY = 166.0f;
 constexpr float kChipSize = 30.0f;
@@ -29,8 +32,8 @@ constexpr int kChips = 4;
 
 PadsScreen::PadsScreen(Engine& engine, Sequencer& sequencer) : engine_(engine), seq_(sequencer) {}
 
-void PadsScreen::init(Canvas& canvas) {
-  artTex_ = canvas.loadImage("art/cover_96.png", 6.0f);
+void PadsScreen::init(int coverTexture) {
+  coverTex_ = coverTexture;
   for (int pad = 0; pad < Engine::kPads; ++pad) refreshPad(pad);
 }
 
@@ -80,6 +83,10 @@ int PadsScreen::chipAt(float x, float y) const {
   if (lx < 0.0f || ly < 0.0f || ly >= kChipPitch) return -1;
   const int chip = static_cast<int>(lx / kChipPitch);
   return chip < kChips ? chip : -1;
+}
+
+bool PadsScreen::coverHit(float x, float y) const {
+  return x >= kCoverX && x < kCoverX + kCoverSize && y >= kCoverY && y < kCoverY + kCoverSize;
 }
 
 void PadsScreen::tapChip(int chip) {
@@ -224,7 +231,11 @@ void PadsScreen::drawCard(Canvas& c) {
   c.roundRect(sx + 228.0f - bw, sy + 8.5f, bw, 27.0f, 13.5f, kInk);
   c.text(FontId::Display, 15, sx + 228.0f - bw * 0.5f, centerBaseline(sy + 22.0f, 15), kCard, bank, Align::Center);
 
-  c.image(artTex_, cx + 18.0f, cy + 84.0f, 96.0f, 96.0f, kWhite);
+  if (coverTex_ >= 0) {
+    c.image(coverTex_, kCoverX, kCoverY, kCoverSize, kCoverSize, kWhite);
+  } else {
+    c.roundRect(kCoverX, kCoverY, kCoverSize, kCoverSize, 6.0f, kInk);
+  }
   c.circle(cx + 131.5f, cy + 91.5f, 3.5f, kInk);
   c.roundRect(cx + 128.0f, cy + 101.0f, 7.0f, 26.0f, 3.5f, kInk);
 
